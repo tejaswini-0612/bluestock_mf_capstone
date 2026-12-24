@@ -4,7 +4,13 @@
 
 Capstone project for the Bluestock Fintech data analyst internship. It takes 10 mutual fund datasets through an ETL pipeline into SQLite, computes return and risk metrics for 40 schemes, and presents them in a four-page dashboard.
 
-![Fund performance page](dashboard/screenshots/2_fund_performance.png)
+[Final report](reports/Final_Report.pdf) | [Slides](reports/Bluestock_MF_Presentation.pptx) | [Power BI file](dashboard/bluestock_mf_dashboard.pbix) | [Dashboard PDF](dashboard/Dashboard.pdf)
+
+| Industry overview | Fund performance |
+|---|---|
+| ![Industry overview](dashboard/screenshots/1_industry_overview.png) | ![Fund performance](dashboard/screenshots/2_fund_performance.png) |
+| **Investor analytics** | **SIP and market trends** |
+| ![Investor analytics](dashboard/screenshots/3_investor_analytics.png) | ![SIP and market trends](dashboard/screenshots/4_sip_market_trends.png) |
 
 ## Main results
 - AUM at the 10 fund houses doubled, from Rs. 30.2 to Rs. 62.7 lakh crore (March 2022 to December 2025).
