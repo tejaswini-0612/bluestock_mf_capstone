@@ -1,0 +1,7 @@
+metric,computed_median,supplied_median,median_abs_gap,correlation
+1yr return %,18.359,14.62,8.186,0.103
+3yr CAGR %,16.635,14.205,6.442,0.108
+Volatility %,14.558,14.0,0.179,0.998
+Sharpe,0.647,0.925,0.351,-0.333
+Beta,-0.0,0.96,0.949,0.031
+Max drawdown %,-16.307,-20.6,7.09,0.319

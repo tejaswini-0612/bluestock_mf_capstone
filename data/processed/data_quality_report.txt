@@ -1,0 +1,24 @@
+DATA QUALITY REPORT
+============================================================
+
+dataset               rows  cols  nulls  dupes
+fund_master             40    15      0      0
+nav_history          46000     3      0      0
+aum                     90     5      0      0
+sip                     48     6     12      0
+category_inflows       144     3      0      0
+folios                  21     6      0      0
+performance             40    19      0      0
+transactions         32778    13      0      0
+holdings               322     8      0      0
+benchmarks            8050     3      0      0
+(the 12 SIP nulls are 2022 YoY growth, which has no prior year to compare with)
+
+AMFI CODE VALIDATION (against fund_master)
+  nav_history    unknown codes: none | master codes absent: 0
+  performance    unknown codes: none | master codes absent: 0
+  transactions   unknown codes: none | master codes absent: 0
+  holdings       unknown codes: none | master codes absent: 6
+
+OUTLIERS
+  new_sip_accounts_lakh = 46.0 in 2025-04 (others: 8.8-9.6 lakh IQR); kept, flagged
