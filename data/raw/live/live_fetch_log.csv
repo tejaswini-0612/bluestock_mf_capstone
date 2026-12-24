@@ -1,0 +1,12 @@
+amfi_code,expected,api_scheme_name,name_match,rows,latest_date,latest_nav,status
+125497,HDFC Top 100,SBI SMALL CAP FUND - Direct Plan - Growth,False,3233,2026-12-23,212.7849,ok
+119551,SBI Bluechip,Aditya Birla Sun Life Banking & PSU Debt Fund - Direct Plan - IDCW-Re-investment,False,3376,2026-12-23,107.5449,ok
+120503,ICICI Bluechip,Axis ELSS- Tax Saver Fund - Direct Plan - Growth Option,False,3448,2026-12-23,119.0722,ok
+118632,Nippon Large Cap,Nippon India Large Cap Fund - Direct Plan - Growth Option,True,3439,2026-12-23,107.0066,ok
+119092,Axis Bluechip,HDFC Money Market Fund - Direct Plan - Growth Option,False,3705,2026-12-23,6407.4129,ok
+120841,Kotak Bluechip,Quant Mid Cap Fund - Direct Plan - Growth Option,False,3442,2026-12-23,239.3897,ok
+119018,HDFC Large Cap,HDFC Large Cap Fund - Direct Plan - Growth Option,True,3440,2026-12-23,1283.407,ok
+119598,SBI Large Cap,SBI Large Cap Fund - Direct Plan - Growth,True,3449,2026-12-23,108.8129,ok
+120586,ICICI Large Cap,ICICI Prudential Large Cap Fund (erstwhile Bluechip Fund) - Direct Plan - Growth,True,3439,2026-12-23,125.01,ok
+120465,Axis Large Cap,Axis Large Cap Fund - Direct Plan - Growth Option,True,3448,2026-12-23,75.27,ok
+120152,Kotak Large Cap,Kotak Large Cap Fund - Direct Plan - Growth,True,3438,2026-12-23,690.994,ok
