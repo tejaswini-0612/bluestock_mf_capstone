@@ -1,5 +1,7 @@
 # Bluestock Mutual Fund Analytics Platform
 
+**Tejaswini Jaiswal**, Data Analyst Intern, Bluestock Fintech
+
 Capstone project for the Bluestock Fintech data analyst internship. It takes 10 mutual fund datasets through an ETL pipeline into SQLite, computes return and risk metrics for 40 schemes, and presents them in a four-page dashboard.
 
 ![Fund performance page](dashboard/screenshots/2_fund_performance.png)

@@ -32,7 +32,7 @@ class Doc(BaseDocTemplate):
     """Document with a cover, page footers and a table of contents fed by H1 headings."""
 
     def __init__(self, path: Path):
-        super().__init__(str(path), pagesize=A4, title="Mutual Fund Analytics Platform: Final Report", author="Tejaswini")
+        super().__init__(str(path), pagesize=A4, title="Mutual Fund Analytics Platform: Final Report", author="Tejaswini Jaiswal")
         frame = Frame(2 * cm, 2 * cm, W, A4[1] - 4 * cm, id="f", leftPadding=0, rightPadding=0)
         self.addPageTemplates([PageTemplate("cover", [frame], onPage=self.cover), PageTemplate("main", [frame], onPage=self.footer)])
 
@@ -47,14 +47,14 @@ class Doc(BaseDocTemplate):
         c.setFont("Helvetica", 14)
         c.drawString(2 * cm, 16.2 * cm, "Final capstone report")
         c.setFont("Helvetica", 11)
-        for i, line in enumerate(["Prepared by Tejaswini, Data Analyst Intern", "Bluestock Fintech", "December 2026"]):
+        for i, line in enumerate(["Prepared by Tejaswini Jaiswal, Data Analyst Intern", "Bluestock Fintech", "December 2026"]):
             c.drawString(2 * cm, 5 * cm - i * 0.6 * cm, line)
 
     @staticmethod
     def footer(c, doc):
         c.setFont("Helvetica", 8)
         c.setFillColor(MUTED)
-        c.drawString(2 * cm, 1.2 * cm, "Mutual Fund Analytics Platform | Final report")
+        c.drawString(2 * cm, 1.2 * cm, "Mutual Fund Analytics Platform | Final report | Tejaswini Jaiswal")
         c.drawRightString(A4[0] - 2 * cm, 1.2 * cm, str(doc.page))
 
     def afterFlowable(self, f):

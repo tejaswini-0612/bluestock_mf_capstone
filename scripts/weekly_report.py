@@ -27,7 +27,7 @@ def build_html() -> str:
     return (f"<!DOCTYPE html><html><head><meta charset='utf-8'>{style}</head><body><h2>Weekly mutual fund summary, {nav.index[-1]:%d %b %Y}</h2>"
             f"<p>{(week > 0).sum()} of {len(week)} schemes rose this week. Median move: {week.median():.2f}%.</p>"
             f"<h3>Top 5</h3>{table.head(5).to_html(index=False, border=0)}<h3>Bottom 5</h3>{table.tail(5).to_html(index=False, border=0)}"
-            f"<h3>Benchmarks</h3>{idx.to_html(border=0)}<p>Educational use only. Not investment advice.</p></body></html>")
+            f"<h3>Benchmarks</h3>{idx.to_html(border=0)}<p>Prepared by Tejaswini Jaiswal. Educational use only. Not investment advice.</p></body></html>")
 
 
 def send(html: str) -> None:
