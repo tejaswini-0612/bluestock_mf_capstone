@@ -1,0 +1,81 @@
+table fact_portfolio
+	lineageTag: 37515142-f5e7-5613-aa71-087cd26578d0
+
+	column amfi_code
+		dataType: string
+		lineageTag: 2d3d365e-975b-5ac8-ab3a-797a238f0f1e
+		summarizeBy: none
+		sourceColumn: amfi_code
+
+		annotation SummarizationSetBy = User
+
+	column stock_symbol
+		dataType: string
+		lineageTag: 0af056a2-47ad-595c-9bf7-60a11a5f1b47
+		summarizeBy: none
+		sourceColumn: stock_symbol
+
+		annotation SummarizationSetBy = User
+
+	column stock_name
+		dataType: string
+		lineageTag: 13e3401a-c94f-5ade-9c0e-cf9f4f57ff19
+		summarizeBy: none
+		sourceColumn: stock_name
+
+		annotation SummarizationSetBy = User
+
+	column sector
+		dataType: string
+		lineageTag: 075bb839-7ceb-510b-aff0-3fac946577ae
+		summarizeBy: none
+		sourceColumn: sector
+
+		annotation SummarizationSetBy = User
+
+	column weight_pct
+		dataType: double
+		lineageTag: b0e2041e-2604-5c76-a671-747daffadd7d
+		summarizeBy: none
+		sourceColumn: weight_pct
+
+		annotation SummarizationSetBy = User
+
+	column market_value_cr
+		dataType: double
+		lineageTag: 3e556bc7-4478-5956-a36b-cfe1e7a83081
+		summarizeBy: none
+		sourceColumn: market_value_cr
+
+		annotation SummarizationSetBy = User
+
+	column current_price_inr
+		dataType: double
+		lineageTag: 8b40a59b-ba44-5e28-a3f1-8b00b35579a0
+		summarizeBy: none
+		sourceColumn: current_price_inr
+
+		annotation SummarizationSetBy = User
+
+	column portfolio_date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: f671ef3c-dec4-5585-886f-741e4d2bb27e
+		summarizeBy: none
+		sourceColumn: portfolio_date
+
+		annotation SummarizationSetBy = User
+
+	partition fact_portfolio = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "clean_holdings.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"amfi_code", "stock_symbol", "stock_name", "sector", "weight_pct", "market_value_cr", "current_price_inr", "portfolio_date"}),
+				    Blanks = Table.ReplaceValue(Selected, "", null, Replacer.ReplaceValue, Table.ColumnNames(Selected)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"amfi_code", type text}, {"stock_symbol", type text}, {"stock_name", type text}, {"sector", type text}, {"weight_pct", type number}, {"market_value_cr", type number}, {"current_price_inr", type number}, {"portfolio_date", type date}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,78 @@
+table fact_folio
+	lineageTag: ce20a176-cdae-550b-b31d-c5a557512f43
+
+	measure 'Folios Cr' = VAR MaxMonth = MAX(fact_folio[month_start]) RETURN CALCULATE(SUM(fact_folio[total_folios_crore]), fact_folio[month_start] = MaxMonth)
+		formatString: "0.00"" Cr"""
+		lineageTag: 60cf039a-9702-5be1-a5b6-4aa991736ecc
+
+	column month
+		dataType: string
+		lineageTag: eb5cc549-ca0a-5035-879f-44810ca7409a
+		summarizeBy: none
+		sourceColumn: month
+
+		annotation SummarizationSetBy = User
+
+	column total_folios_crore
+		dataType: double
+		lineageTag: 806818a0-7194-51e5-a467-550948819120
+		summarizeBy: none
+		sourceColumn: total_folios_crore
+
+		annotation SummarizationSetBy = User
+
+	column equity_folios_crore
+		dataType: double
+		lineageTag: 5bdc5623-1093-525e-8d6c-0197af0e08a9
+		summarizeBy: none
+		sourceColumn: equity_folios_crore
+
+		annotation SummarizationSetBy = User
+
+	column debt_folios_crore
+		dataType: double
+		lineageTag: 1208058a-6ebb-5f18-95a8-24a2ba340fbb
+		summarizeBy: none
+		sourceColumn: debt_folios_crore
+
+		annotation SummarizationSetBy = User
+
+	column hybrid_folios_crore
+		dataType: double
+		lineageTag: bad8fb8f-758e-57a0-9934-02f0ff3701e4
+		summarizeBy: none
+		sourceColumn: hybrid_folios_crore
+
+		annotation SummarizationSetBy = User
+
+	column others_folios_crore
+		dataType: double
+		lineageTag: 173a78d1-ddae-5a3a-9e56-1c8533c6bb65
+		summarizeBy: none
+		sourceColumn: others_folios_crore
+
+		annotation SummarizationSetBy = User
+
+	column month_start
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 47e62da7-d123-5b0d-b673-53666901a6ef
+		summarizeBy: none
+		sourceColumn: month_start
+
+		annotation SummarizationSetBy = User
+
+	partition fact_folio = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "clean_folios.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"month", "total_folios_crore", "equity_folios_crore", "debt_folios_crore", "hybrid_folios_crore", "others_folios_crore"}),
+				    Blanks = Table.ReplaceValue(Selected, "", null, Replacer.ReplaceValue, Table.ColumnNames(Selected)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"month", type text}, {"total_folios_crore", type number}, {"equity_folios_crore", type number}, {"debt_folios_crore", type number}, {"hybrid_folios_crore", type number}, {"others_folios_crore", type number}}, "en-US"),
+				    WithMonth = Table.AddColumn(Typed, "month_start", each Date.FromText([month] & "-01", [Format = "yyyy-MM-dd", Culture = "en-US"]), type date)
+				in
+				    WithMonth
+
+	annotation PBI_ResultType = Table

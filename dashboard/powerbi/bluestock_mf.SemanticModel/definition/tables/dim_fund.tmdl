@@ -1,0 +1,139 @@
+table dim_fund
+	lineageTag: 4975dafd-a854-52ff-9072-64040f7bc76e
+
+	column amfi_code
+		dataType: string
+		lineageTag: 98a9f3f5-170f-522d-930a-7125bdae62d5
+		summarizeBy: none
+		sourceColumn: amfi_code
+
+		annotation SummarizationSetBy = User
+
+	column fund_house
+		dataType: string
+		lineageTag: 0bb4a466-5cb6-541c-b9fe-492ae8b74798
+		summarizeBy: none
+		sourceColumn: fund_house
+
+		annotation SummarizationSetBy = User
+
+	column scheme_name
+		dataType: string
+		lineageTag: 826c8a6f-2803-5b81-994e-d316ede549b4
+		summarizeBy: none
+		sourceColumn: scheme_name
+
+		annotation SummarizationSetBy = User
+
+	column category
+		dataType: string
+		lineageTag: 7f31fbd3-2204-56d9-9c6b-5ef1f10c939b
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = User
+
+	column sub_category
+		dataType: string
+		lineageTag: b64cbe72-c37f-5c3c-8a24-423ec54b9f23
+		summarizeBy: none
+		sourceColumn: sub_category
+
+		annotation SummarizationSetBy = User
+
+	column plan
+		dataType: string
+		lineageTag: 9847152a-dff4-5cc7-b1ab-560048978b3d
+		summarizeBy: none
+		sourceColumn: plan
+
+		annotation SummarizationSetBy = User
+
+	column launch_date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 8e5d93ef-8ebf-546e-b4fa-421137643cbb
+		summarizeBy: none
+		sourceColumn: launch_date
+
+		annotation SummarizationSetBy = User
+
+	column benchmark
+		dataType: string
+		lineageTag: 32c4f737-400b-5477-ad81-58b6084f2b3a
+		summarizeBy: none
+		sourceColumn: benchmark
+
+		annotation SummarizationSetBy = User
+
+	column expense_ratio_pct
+		dataType: double
+		lineageTag: 6d98c902-238e-5cbb-a45e-b870dd0f9c3d
+		summarizeBy: none
+		sourceColumn: expense_ratio_pct
+
+		annotation SummarizationSetBy = User
+
+	column exit_load_pct
+		dataType: double
+		lineageTag: 16cb010f-0563-53d2-b15b-52e5cf91772b
+		summarizeBy: none
+		sourceColumn: exit_load_pct
+
+		annotation SummarizationSetBy = User
+
+	column min_sip_amount
+		dataType: int64
+		formatString: 0
+		lineageTag: b5703489-8256-5e79-a791-a3d2c5bcf563
+		summarizeBy: none
+		sourceColumn: min_sip_amount
+
+		annotation SummarizationSetBy = User
+
+	column min_lumpsum_amount
+		dataType: int64
+		formatString: 0
+		lineageTag: 7783a59b-a554-571b-bc47-b950c4b7c7ea
+		summarizeBy: none
+		sourceColumn: min_lumpsum_amount
+
+		annotation SummarizationSetBy = User
+
+	column fund_manager
+		dataType: string
+		lineageTag: c531d4c6-0702-54ee-bfd1-ebf6a9a5b7ac
+		summarizeBy: none
+		sourceColumn: fund_manager
+
+		annotation SummarizationSetBy = User
+
+	column risk_category
+		dataType: string
+		lineageTag: 826a91e3-829c-53bc-975d-d69e5eb434bb
+		summarizeBy: none
+		sourceColumn: risk_category
+
+		annotation SummarizationSetBy = User
+
+	column sebi_category_code
+		dataType: string
+		lineageTag: 69e153b8-ff5a-5704-ae2b-ec16e1d06893
+		summarizeBy: none
+		sourceColumn: sebi_category_code
+
+		annotation SummarizationSetBy = User
+
+	partition dim_fund = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "clean_fund_master.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"amfi_code", "fund_house", "scheme_name", "category", "sub_category", "plan", "launch_date", "benchmark", "expense_ratio_pct", "exit_load_pct", "min_sip_amount", "min_lumpsum_amount", "fund_manager", "risk_category", "sebi_category_code"}),
+				    Blanks = Table.ReplaceValue(Selected, "", null, Replacer.ReplaceValue, Table.ColumnNames(Selected)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"amfi_code", type text}, {"fund_house", type text}, {"scheme_name", type text}, {"category", type text}, {"sub_category", type text}, {"plan", type text}, {"launch_date", type date}, {"benchmark", type text}, {"expense_ratio_pct", type number}, {"exit_load_pct", type number}, {"min_sip_amount", Int64.Type}, {"min_lumpsum_amount", Int64.Type}, {"fund_manager", type text}, {"risk_category", type text}, {"sebi_category_code", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

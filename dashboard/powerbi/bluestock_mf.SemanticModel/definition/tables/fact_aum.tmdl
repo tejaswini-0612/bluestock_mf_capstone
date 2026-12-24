@@ -1,0 +1,63 @@
+table fact_aum
+	lineageTag: 5bbd961b-7b39-5c5e-9f06-254dac69e857
+
+	measure 'AUM Lakh Cr' = VAR MaxDate = MAX(fact_aum[date]) RETURN CALCULATE(SUM(fact_aum[aum_lakh_crore]), fact_aum[date] = MaxDate)
+		formatString: #,0.00
+		lineageTag: e6d84d54-4882-548f-bb7d-c5a68865ac0b
+
+	column date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 16ddd9ca-35f8-51a7-b282-87dbfcc7b869
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = User
+
+	column fund_house
+		dataType: string
+		lineageTag: a5526ce2-fe17-5910-9e7b-68d1ef8f5072
+		summarizeBy: none
+		sourceColumn: fund_house
+
+		annotation SummarizationSetBy = User
+
+	column aum_lakh_crore
+		dataType: double
+		lineageTag: 99630413-4ac9-5d71-b005-2ee88ab93282
+		summarizeBy: none
+		sourceColumn: aum_lakh_crore
+
+		annotation SummarizationSetBy = User
+
+	column aum_crore
+		dataType: int64
+		formatString: 0
+		lineageTag: 15293314-d1eb-5abd-a03d-ab5cf4f94ace
+		summarizeBy: none
+		sourceColumn: aum_crore
+
+		annotation SummarizationSetBy = User
+
+	column num_schemes
+		dataType: int64
+		formatString: 0
+		lineageTag: a6fabbf4-84cb-53a8-a84b-4ffd1097d6c3
+		summarizeBy: none
+		sourceColumn: num_schemes
+
+		annotation SummarizationSetBy = User
+
+	partition fact_aum = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "clean_aum.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"date", "fund_house", "aum_lakh_crore", "aum_crore", "num_schemes"}),
+				    Blanks = Table.ReplaceValue(Selected, "", null, Replacer.ReplaceValue, Table.ColumnNames(Selected)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"date", type date}, {"fund_house", type text}, {"aum_lakh_crore", type number}, {"aum_crore", Int64.Type}, {"num_schemes", Int64.Type}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,151 @@
+table fact_transactions
+	lineageTag: 9783cc97-8850-5132-be74-afd867e70f6e
+
+	measure Transactions = COUNTROWS(fact_transactions)
+		formatString: #,0
+		lineageTag: e7e94aa4-b62f-5580-b2ef-de251944c01a
+
+	measure 'Amount Cr' = DIVIDE(SUM(fact_transactions[amount_inr]), 10000000)
+		formatString: #,0.0
+		lineageTag: c45fa281-09c5-54e7-844f-29147ca85c5b
+
+	measure 'Invested Cr' = CALCULATE([Amount Cr], fact_transactions[transaction_type] IN {"SIP", "Lumpsum"})
+		formatString: """Rs. ""#,0.0"" Cr"""
+		lineageTag: 51c68685-a6ee-5177-8c51-a40dc7cd432c
+
+	measure 'Redeemed Cr' = CALCULATE([Amount Cr], fact_transactions[transaction_type] = "Redemption")
+		formatString: """Rs. ""#,0.0"" Cr"""
+		lineageTag: 79de1035-f6d8-5f79-a10c-18fa7fcb37c5
+
+	measure 'Average SIP' = CALCULATE(AVERAGE(fact_transactions[amount_inr]), fact_transactions[transaction_type] = "SIP")
+		formatString: """Rs. ""#,0"
+		lineageTag: 37ffbc47-c4c4-5e0a-9f6c-520cc3bf8c6d
+
+	column tx_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 1f0afe90-4518-5667-970c-175e83e43996
+		summarizeBy: none
+		sourceColumn: tx_id
+
+		annotation SummarizationSetBy = User
+
+	column investor_id
+		dataType: string
+		lineageTag: d7e86eac-3750-5334-b0fc-31e967cbf547
+		summarizeBy: none
+		sourceColumn: investor_id
+
+		annotation SummarizationSetBy = User
+
+	column date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: d0de83b5-8332-50d2-8b71-6d8597dbd2c4
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = User
+
+	column amfi_code
+		dataType: string
+		lineageTag: 41879215-bac1-52a6-b170-df8e29b59738
+		summarizeBy: none
+		sourceColumn: amfi_code
+
+		annotation SummarizationSetBy = User
+
+	column transaction_type
+		dataType: string
+		lineageTag: 5b8c8f5e-b0f7-511a-b281-8a4e5021f31d
+		summarizeBy: none
+		sourceColumn: transaction_type
+
+		annotation SummarizationSetBy = User
+
+	column amount_inr
+		dataType: int64
+		formatString: 0
+		lineageTag: 674f89ae-8c77-51b8-85be-99f20d1fde37
+		summarizeBy: none
+		sourceColumn: amount_inr
+
+		annotation SummarizationSetBy = User
+
+	column state
+		dataType: string
+		lineageTag: dc795af4-cb57-571f-be2d-22cf3cd67225
+		summarizeBy: none
+		sourceColumn: state
+
+		annotation SummarizationSetBy = User
+
+	column city
+		dataType: string
+		lineageTag: bb78e8c6-4a82-55a7-b3e1-2cb7a69a135e
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = User
+
+	column city_tier
+		dataType: string
+		lineageTag: 7a993a43-3ac5-5e14-8f1a-98bc2f67aaee
+		summarizeBy: none
+		sourceColumn: city_tier
+
+		annotation SummarizationSetBy = User
+
+	column age_group
+		dataType: string
+		lineageTag: 95f4f15f-64ae-5b3a-a66e-44b8fa29d305
+		summarizeBy: none
+		sourceColumn: age_group
+
+		annotation SummarizationSetBy = User
+
+	column gender
+		dataType: string
+		lineageTag: ee5ee5a4-e0a4-50ba-b904-73d8b9f528f2
+		summarizeBy: none
+		sourceColumn: gender
+
+		annotation SummarizationSetBy = User
+
+	column annual_income_lakh
+		dataType: double
+		lineageTag: 7f849e72-e5c8-5a89-93d8-867b6dffd250
+		summarizeBy: none
+		sourceColumn: annual_income_lakh
+
+		annotation SummarizationSetBy = User
+
+	column payment_mode
+		dataType: string
+		lineageTag: 864d1ce6-5c80-5395-8041-2552d0c16f51
+		summarizeBy: none
+		sourceColumn: payment_mode
+
+		annotation SummarizationSetBy = User
+
+	column kyc_status
+		dataType: string
+		lineageTag: 0e56b06f-45e7-515a-a0de-d77e4a21a89a
+		summarizeBy: none
+		sourceColumn: kyc_status
+
+		annotation SummarizationSetBy = User
+
+	partition fact_transactions = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "clean_transactions.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"tx_id", "investor_id", "date", "amfi_code", "transaction_type", "amount_inr", "state", "city", "city_tier", "age_group", "gender", "annual_income_lakh", "payment_mode", "kyc_status"}),
+				    Blanks = Table.ReplaceValue(Selected, "", null, Replacer.ReplaceValue, Table.ColumnNames(Selected)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"tx_id", Int64.Type}, {"investor_id", type text}, {"date", type date}, {"amfi_code", type text}, {"transaction_type", type text}, {"amount_inr", Int64.Type}, {"state", type text}, {"city", type text}, {"city_tier", type text}, {"age_group", type text}, {"gender", type text}, {"annual_income_lakh", type number}, {"payment_mode", type text}, {"kyc_status", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

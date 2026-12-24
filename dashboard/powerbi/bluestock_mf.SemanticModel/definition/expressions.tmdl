@@ -1,0 +1,6 @@
+expression DataFolder = "C:\bluestock_mf_capstone\data\processed\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 0c699ccc-b455-5c3f-abd6-619049db1fb4
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text

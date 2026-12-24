@@ -1,0 +1,57 @@
+table fact_benchmark
+	lineageTag: 3f0a74ec-847d-5ae5-b3d4-542caaf61bf5
+
+	measure 'Benchmark Index' = VAR Idx = SELECTEDVALUE(fact_benchmark[index_name], "NIFTY100") VAR MaxDate = MAX(fact_benchmark[date]) VAR CloseNow = CALCULATE(MAX(fact_benchmark[close_value]), fact_benchmark[index_name] = Idx, fact_benchmark[date] = MaxDate) VAR CloseBase = CALCULATE(MAX(fact_benchmark[close_value]), REMOVEFILTERS(dim_date), fact_benchmark[index_name] = Idx, fact_benchmark[date] = DATE(2022, 1, 3)) RETURN 100 * DIVIDE(CloseNow, CloseBase)
+		formatString: #,0.0
+		lineageTag: 360e26a1-f8bd-5bf4-a8c2-9194160bfe07
+
+	measure 'NIFTY 50 Close' = VAR MaxDate = CALCULATE(MAX(fact_benchmark[date]), fact_benchmark[index_name] = "NIFTY50") RETURN IF(NOT ISBLANK([SIP Inflow Cr]), CALCULATE(MAX(fact_benchmark[close_value]), fact_benchmark[index_name] = "NIFTY50", fact_benchmark[date] = MaxDate))
+		formatString: #,0
+		lineageTag: 6e4019c0-5f70-5652-bef4-674ca86ba722
+
+	column index_name
+		dataType: string
+		lineageTag: d43b1ed9-b7f0-5a90-8e5a-fbb4accf8580
+		summarizeBy: none
+		sourceColumn: index_name
+
+		annotation SummarizationSetBy = User
+
+	column date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: ca106408-a655-5e6f-89be-e875733a701c
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = User
+
+	column close_value
+		dataType: double
+		lineageTag: 46849230-709b-5bf2-9e75-27a763fc9df5
+		summarizeBy: none
+		sourceColumn: close_value
+
+		annotation SummarizationSetBy = User
+
+	column daily_return_pct
+		dataType: double
+		lineageTag: 8af2b914-86d2-58dd-8cde-e0401cdb7c67
+		summarizeBy: none
+		sourceColumn: daily_return_pct
+
+		annotation SummarizationSetBy = User
+
+	partition fact_benchmark = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "clean_benchmarks.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"index_name", "date", "close_value", "daily_return_pct"}),
+				    Blanks = Table.ReplaceValue(Selected, "", null, Replacer.ReplaceValue, Table.ColumnNames(Selected)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"index_name", type text}, {"date", type date}, {"close_value", type number}, {"daily_return_pct", type number}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

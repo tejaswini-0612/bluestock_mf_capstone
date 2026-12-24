@@ -1,0 +1,104 @@
+table fact_sip_industry
+	lineageTag: cf6ce5de-b5c1-579c-a81d-71d3fa20cb94
+
+	measure 'Industry AUM Lakh Cr (brief)' = 81
+		formatString: """Rs. ""0"" lakh Cr"""
+		lineageTag: a256f273-c0bd-5946-bd7a-93ff1805413e
+
+	measure 'Schemes (brief)' = 1908
+		formatString: #,0
+		lineageTag: 10f5af71-2da4-533a-bb9f-93576a887f31
+
+	measure 'SIP Inflow Cr' = VAR MaxMonth = MAX(fact_sip_industry[month_start]) RETURN CALCULATE(SUM(fact_sip_industry[sip_inflow_crore]), fact_sip_industry[month_start] = MaxMonth)
+		formatString: """Rs. ""#,0"" Cr"""
+		lineageTag: 29425a7e-a1ab-5893-9692-658de198caef
+
+	measure 'Active SIP Accounts Cr' = VAR MaxMonth = MAX(fact_sip_industry[month_start]) RETURN CALCULATE(SUM(fact_sip_industry[active_sip_accounts_crore]), fact_sip_industry[month_start] = MaxMonth)
+		formatString: "0.00"" Cr"""
+		lineageTag: 8f3a6d4a-77cd-58f1-b1c6-850d91bb3ee2
+
+	measure 'SIP Accounts YoY %' = VAR MaxMonth = MAX(fact_sip_industry[month_start]) VAR PriorMonth = EDATE(MaxMonth, -12) VAR Prior = CALCULATE(SUM(fact_sip_industry[active_sip_accounts_crore]), REMOVEFILTERS(dim_date), REMOVEFILTERS(fact_sip_industry), fact_sip_industry[month_start] = PriorMonth) RETURN IF(NOT ISBLANK(Prior), DIVIDE([Active SIP Accounts Cr] - Prior, Prior))
+		formatString: +0.0%;-0.0%
+		lineageTag: e573c174-4c65-52df-aa0b-0f4fa6b3bb78
+
+	column month
+		dataType: string
+		lineageTag: 69f25937-1a5f-5e83-96be-a4bc051ed898
+		summarizeBy: none
+		sourceColumn: month
+
+		annotation SummarizationSetBy = User
+
+	column sip_inflow_crore
+		dataType: int64
+		formatString: 0
+		lineageTag: ec53b3c3-b2fe-5bd1-9352-e271c1f389a3
+		summarizeBy: none
+		sourceColumn: sip_inflow_crore
+
+		annotation SummarizationSetBy = User
+
+	column active_sip_accounts_crore
+		dataType: double
+		lineageTag: 41e7d51c-781d-55be-864b-a87038dbfbf3
+		summarizeBy: none
+		sourceColumn: active_sip_accounts_crore
+
+		annotation SummarizationSetBy = User
+
+	column new_sip_accounts_lakh
+		dataType: double
+		lineageTag: 1a4f0712-a372-599c-82f8-06d9272a2cc1
+		summarizeBy: none
+		sourceColumn: new_sip_accounts_lakh
+
+		annotation SummarizationSetBy = User
+
+	column sip_aum_lakh_crore
+		dataType: double
+		lineageTag: 30f6b822-cd96-5cd2-8187-2b32582e300b
+		summarizeBy: none
+		sourceColumn: sip_aum_lakh_crore
+
+		annotation SummarizationSetBy = User
+
+	column yoy_growth_pct
+		dataType: double
+		lineageTag: e8457f04-7c68-52db-a9fe-281507130830
+		summarizeBy: none
+		sourceColumn: yoy_growth_pct
+
+		annotation SummarizationSetBy = User
+
+	column is_new_accounts_outlier
+		dataType: int64
+		formatString: 0
+		lineageTag: 807d5bfc-2a1f-50c9-8b89-5073731a7752
+		summarizeBy: none
+		sourceColumn: is_new_accounts_outlier
+
+		annotation SummarizationSetBy = User
+
+	column month_start
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: aa028c9b-7298-591b-8048-049c1134a595
+		summarizeBy: none
+		sourceColumn: month_start
+
+		annotation SummarizationSetBy = User
+
+	partition fact_sip_industry = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "clean_sip.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"month", "sip_inflow_crore", "active_sip_accounts_crore", "new_sip_accounts_lakh", "sip_aum_lakh_crore", "yoy_growth_pct", "is_new_accounts_outlier"}),
+				    Blanks = Table.ReplaceValue(Selected, "", null, Replacer.ReplaceValue, Table.ColumnNames(Selected)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"month", type text}, {"sip_inflow_crore", Int64.Type}, {"active_sip_accounts_crore", type number}, {"new_sip_accounts_lakh", type number}, {"sip_aum_lakh_crore", type number}, {"yoy_growth_pct", type number}, {"is_new_accounts_outlier", Int64.Type}}, "en-US"),
+				    WithMonth = Table.AddColumn(Typed, "month_start", each Date.FromText([month] & "-01", [Format = "yyyy-MM-dd", Culture = "en-US"]), type date)
+				in
+				    WithMonth
+
+	annotation PBI_ResultType = Table

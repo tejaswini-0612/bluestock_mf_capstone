@@ -1,0 +1,47 @@
+relationship 47bf9edc-9b49-5067-bb1e-d4ffa8ddd53a
+	fromColumn: fact_nav.amfi_code
+	toColumn: dim_fund.amfi_code
+
+relationship a1f29423-9b09-5275-8e1f-6365882cb1b9
+	fromColumn: fact_nav.date
+	toColumn: dim_date.date
+
+relationship aaa4dbb3-60d6-50a5-9aa2-02d05bbd94fb
+	fromColumn: fact_transactions.amfi_code
+	toColumn: dim_fund.amfi_code
+
+relationship 588fbdf0-2bdb-531c-8bf9-71ff967d6c88
+	fromColumn: fact_transactions.date
+	toColumn: dim_date.date
+
+relationship 2fdef90f-6d74-5369-827c-df6833590814
+	fromColumn: fact_scorecard.amfi_code
+	toColumn: dim_fund.amfi_code
+
+relationship 151799ec-b55a-5714-9f48-587eccdc2dd9
+	fromColumn: fact_portfolio.amfi_code
+	toColumn: dim_fund.amfi_code
+
+relationship db534278-0ba7-5f9a-a0f0-3f07fdd97742
+	fromColumn: fact_benchmark.date
+	toColumn: dim_date.date
+
+relationship 371ecb26-f0b4-5131-8c67-73b034687169
+	fromColumn: fact_aum.date
+	toColumn: dim_date.date
+
+relationship 87550bac-dc80-5c95-a503-ffd4ae444b2a
+	fromColumn: fact_aum.fund_house
+	toColumn: dim_fund_house.fund_house
+
+relationship f5507221-5320-5c20-bbac-b9201985e41d
+	fromColumn: dim_fund.fund_house
+	toColumn: dim_fund_house.fund_house
+
+relationship 22f5dc45-74a6-50d3-973c-8c709d12241a
+	fromColumn: fact_sip_industry.month_start
+	toColumn: dim_date.date
+
+relationship 8c007f19-c349-5800-944b-dc9391719ae8
+	fromColumn: fact_folio.month_start
+	toColumn: dim_date.date

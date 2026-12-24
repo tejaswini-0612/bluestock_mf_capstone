@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mutual Fund Analytics Dashboard</title>
+<meta name="claude:search" content="Interactive four-page mutual fund analytics dashboard: industry AUM and fund houses, fund risk and return scorecard, investor transactions, and SIP and category inflow trends. Filter with dropdown slicers and click funds to compare them with a benchmark. White cards with mauve charts on a pale pink background.">
+<style>
+:root{--ink:#2e2233;--muted:#75667a;--line:#eddfea;--bg:#fbf5f9;--card:#fff;--plum:#5a2a5e;--mauve:#a05cab}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color-scheme:light}
+header{background:#f3dcec;color:var(--plum);display:flex;align-items:center;gap:28px;padding:0 22px;flex-wrap:wrap}
+header b{font-size:16px;padding:13px 0}
+nav{display:flex;gap:4px;align-self:stretch;flex-wrap:wrap}
+nav button{background:none;border:0;border-bottom:3px solid transparent;color:#7a4f7d;font:inherit;padding:11px 14px;cursor:pointer}
+nav button[aria-selected=true]{color:var(--plum);border-color:var(--mauve);font-weight:600}
+main{max-width:1500px;margin:0 auto;padding:14px 22px 20px}
+.bar{display:flex;gap:14px;flex-wrap:wrap;align-items:end;margin-bottom:12px}
+.bar label{font-size:12px;color:var(--muted);display:grid;gap:3px}
+select,.reset{font:inherit;color:var(--ink);background:#fff;border:1px solid #d9c5d5;border-radius:6px;padding:6px 9px;min-width:150px}
+.reset{min-width:0;cursor:pointer}
+button:focus-visible,select:focus-visible,tr:focus-visible{outline:2px solid var(--mauve);outline-offset:2px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
+.kpi,.card{background:var(--card);border:1px solid var(--line);border-radius:8px}
+.kpi{padding:10px 16px}.kpi span{color:var(--muted);font-size:12.5px;display:block}.kpi strong{font-size:25px;font-weight:650;letter-spacing:-.3px}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+.card{padding:10px 14px;min-width:0}.card h2{font-size:14px;margin:0 0 2px;font-weight:650}.card p{margin:0;color:var(--muted);font-size:12px}
+.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:span 12}
+.plot{height:212px}.plot.tall{height:440px}.plot.mid{height:236px}
+.tbl{overflow:auto;max-height:215px}
+table{border-collapse:collapse;width:100%;font-size:12px;font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;background:#fff;text-align:right;color:var(--muted);font-weight:600;border-bottom:1px solid var(--line);cursor:pointer;padding:5px 5px;white-space:nowrap}
+td{text-align:right;padding:4px 5px;border-bottom:1px solid #f6edf3;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+tbody tr{cursor:pointer}tbody tr:hover{background:#fcf3f8}tbody tr.on{background:#f3dcec}
+footer{color:var(--muted);font-size:12px;margin-top:10px}
+section[hidden]{display:none}
+@media(max-width:900px){.grid>*{grid-column:span 12}.kpis{grid-template-columns:1fr 1fr}main{padding:12px}}
+</style>
+</head>
+<body>
+<header><b>Bluestock Fintech | Mutual Fund Analytics</b><nav role="tablist"></nav></header>
+<main>
+<section id="p1">
+  <div class="bar"></div><div class="kpis"></div>
+  <div class="grid">
+    <div class="card s5"><h2>AUM of the selected fund houses</h2><p>Rs. lakh crore. No industry-wide AUM series was supplied.</p><div class="plot tall" id="c11"></div></div>
+    <div class="card s7"><h2>AUM by fund house</h2><p id="n12"></p><div class="plot tall" id="c12"></div></div>
+  </div>
+</section>
+<section id="p2" hidden>
+  <div class="bar"></div>
+  <div class="grid">
+    <div class="card s5"><h2>Return against risk</h2><p>Bubble size = scheme AUM. Click a bubble to select a fund.</p><div class="plot mid" id="c21"></div></div>
+    <div class="card s7"><h2 id="t22"></h2><p>Rebased to 100 on 3 Jan 2022, weekly closes</p><div class="plot mid" id="c22"></div></div>
+    <div class="card s12"><h2>Fund scorecard</h2><p>Click a heading to sort, or a row to show that fund above</p><div class="tbl"><table id="t23"></table></div></div>
+  </div>
+</section>
+<section id="p3" hidden>
+  <div class="bar"></div><div class="kpis"></div>
+  <div class="grid">
+    <div class="card s7"><h2>Transaction amount by state</h2><p>Rs. crore, all transaction types</p><div class="plot" id="c31"></div></div>
+    <div class="card s5"><h2>SIP, lumpsum and redemption split</h2><p>Share of amount</p><div class="plot" id="c32"></div></div>
+    <div class="card s5"><h2>Average SIP by age group</h2><p>Rs. per instalment</p><div class="plot" id="c33"></div></div>
+    <div class="card s7"><h2>Monthly transaction volume</h2><p>Number of transactions</p><div class="plot" id="c34"></div></div>
+  </div>
+</section>
+<section id="p4" hidden>
+  <div class="bar"></div><div class="kpis"></div>
+  <div class="grid">
+    <div class="card s7"><h2>SIP inflow and NIFTY 50</h2><p>Bars: Rs. crore a month (left). Line: index month-end close (right).</p><div class="plot" id="c41"></div></div>
+    <div class="card s5"><h2>Top 5 categories by net inflow, FY25</h2><p>Rs. crore, for the selected categories</p><div class="plot" id="c42"></div></div>
+    <div class="card s12"><h2>Category inflows by month, FY25</h2><p>Rs. crore. Colour is capped at 10,000, so liquid funds sit at the top of the scale.</p><div class="plot mid" id="c43"></div></div>
+  </div>
+</section>
+<footer></footer>
+</main>
+<script>/*PLOTLY*/</script>
+<script>
+const D=/*DATA*/;
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const C={mauve:'#a05cab',coral:'#dd6b4f',teal:'#1f9e93',ink:'#2e2233',muted:'#75667a',grid:'#f1e5ee'};
+const fmt=(n,d=0)=>n.toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
+const uniq=a=>[...new Set(a)];
+const sum=(a,f)=>a.reduce((t,x)=>t+f(x),0);
+const TABS=['Industry overview','Fund performance','Investor analytics','SIP and market trends'];
+const NOTES=['Industry KPIs are the December 2025 figures quoted in the project brief (source given: AMFI). They do not change with the slicers.',
+'Metrics are computed from the supplied NAV history, which is simulated from real anchor values. Not investment advice.',
+'Synthetic transaction sample: 5,000 investors, January 2024 to May 2025.',
+'Slicers: year filters the SIP chart, category filters the inflow charts. The supplied NIFTY 50 series is simulated.'];
+const S={};
+function plot(id,data,layout={}){
+  const base={margin:{l:52,r:14,t:8,b:32},font:{family:'Segoe UI, system-ui, Arial, sans-serif',size:12,color:C.muted},paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',
+    showlegend:false,hoverlabel:{bgcolor:'#fff',font:{color:C.ink}},bargap:.35};
+  const ax={gridcolor:C.grid,zeroline:false,linecolor:C.grid};
+  const L={...base,...layout,xaxis:{...ax,...layout.xaxis},yaxis:{...ax,...layout.yaxis}};
+  if(!data.length||data.every(t=>!(t.x||t.values||t.z||[]).length))L.annotations=[{text:'No data for this selection',showarrow:false,x:.5,y:.5,xref:'paper',yref:'paper'}];
+  return Plotly.react(id,data,L,{displayModeBar:false,responsive:true});
+}
+function slicers(page,defs,render){
+  const bar=$(`#p${page} .bar`); S[page]={};
+  defs.forEach(([key,label,opts,def])=>{
+    S[page][key]=def??'All';
+    const l=document.createElement('label'); l.textContent=label;
+    const s=document.createElement('select'); s.dataset.key=key;
+    (def?opts:['All',...opts]).forEach(o=>s.add(new Option(o,o)));
+    s.value=S[page][key]; s.onchange=()=>{S[page][key]=s.value;render()};
+    l.append(s); bar.append(l);
+  });
+  const b=document.createElement('button'); b.className='reset'; b.textContent='Reset';
+  b.onclick=()=>{defs.forEach(([k,,,d])=>{S[page][k]=d??'All';bar.querySelector(`[data-key="${k}"]`).value=S[page][k]});render()};
+  bar.append(b);
+}
+const ok=(v,x)=>v==='All'||v===x;
+function kpis(page,items){$(`#p${page} .kpis`).innerHTML=items.map(([l,v])=>`<div class="kpi"><span>${l}</span><strong>${v}</strong></div>`).join('')}
+
+// Page 1
+const dates=uniq(D.aum.map(r=>r[1]));
+function r1(){
+  const f=S[1], rows=D.aum.filter(r=>ok(f.house,r[0]));
+  kpis(1,[['Industry AUM, Dec 2025','Rs. 81 lakh crore'],['SIP inflow, Dec 2025','Rs. 31,002 crore'],['Folios, Dec 2025','26.12 crore'],['Schemes','1,908']]);
+  const t=dates.map(d=>sum(rows.filter(r=>r[1]===d),r=>r[2]));
+  plot('c11',[{x:dates,y:t,mode:'lines+markers',line:{color:C.mauve,width:2.5},marker:{size:8},hovertemplate:'%{x|%b %Y}: %{y:.2f}<extra></extra>'}],{yaxis:{rangemode:'tozero'},xaxis:{type:'date'}});
+  const b=rows.filter(r=>r[1]===f.date).sort((a,b)=>a[2]-b[2]);
+  $('#n12').textContent=`Rs. lakh crore at ${f.date}`;
+  plot('c12',[{type:'bar',orientation:'h',x:b.map(r=>r[2]),y:b.map(r=>r[0]),marker:{color:C.mauve},text:b.map(r=>r[2].toFixed(2)),textposition:'outside',cliponaxis:false,hovertemplate:'%{y}: %{x}<extra></extra>'}],{margin:{l:160,r:40,t:8,b:32},yaxis:{showgrid:false}});
+}
+// Page 2
+const COLS=[['name','Scheme'],['house','Fund house'],['cat','Category'],['plan','Plan'],['score','Score',1],['r1','1Y %',1],['r3','3Y CAGR %',1],['vol','Volatility %',1],['sharpe','Sharpe',2],['sortino','Sortino',2],['alpha','Alpha %',1],['beta','Beta',2],['dd','Max DD %',1],['exp','Expense %',2],['aum','AUM Cr',0]];
+let sel=D.funds[0].code, sort=['score',-1];
+const G=[['Large cap and index',C.mauve],['Mid, small and other equity',C.coral],['Debt',C.teal]];
+const grp=f=>f.debt?2:(/^(Large Cap|Index)/.test(f.cat)?0:1);
+function r2(){
+  const f=S[2], fs=D.funds.filter(x=>ok(f.house,x.house)&&ok(f.cat,x.cat)&&ok(f.plan,x.plan));
+  if(fs.length&&!fs.some(x=>x.code===sel))sel=fs[0].code;
+  plot('c21',G.map(([n,c],i)=>{const q=fs.filter(x=>grp(x)===i);return{name:n,x:q.map(x=>x.r3),y:q.map(x=>x.vol),customdata:q.map(x=>x.code),text:q.map(x=>`${x.name}<br>AUM Rs. ${fmt(x.aum)} Cr`),mode:'markers',
+    marker:{color:c,opacity:.78,size:q.map(x=>x.aum),sizemode:'area',sizeref:2*50000/(26**2),sizemin:4,line:{color:q.map(x=>x.code===sel?C.ink:'#fff'),width:q.map(x=>x.code===sel?2.5:1)}},hovertemplate:'%{text}<br>3Y CAGR %{x:.1f}%<br>Volatility %{y:.1f}%<extra></extra>'}}).filter(t=>t.x.length),
+    {showlegend:true,legend:{orientation:'h',y:1.16,x:0,itemsizing:'constant',font:{size:11}},margin:{l:48,r:10,t:24,b:40},xaxis:{title:{text:'3-year CAGR (%)',standoff:6}},yaxis:{title:{text:'Volatility (%)',standoff:6}}});
+  $('#c21').removeAllListeners?.('plotly_click'); $('#c21').on('plotly_click',e=>{sel=e.points[0].customdata;r2()});
+  const s=D.funds.find(x=>x.code===sel), n=D.nav[sel], b=D.bench[f.bench];
+  $('#t22').textContent=fs.length?`${s.name} against ${f.bench}`:'No fund matches this selection';
+  const re=a=>a.map(v=>v/a[0]*100);
+  plot('c22',fs.length?[{name:s.name,x:D.navDates,y:re(n),line:{color:C.mauve,width:2},hovertemplate:'%{y:.0f}'},{name:f.bench,x:D.navDates,y:re(b),line:{color:C.muted,width:2},hovertemplate:'%{y:.0f}'}]:[],
+    {showlegend:true,legend:{orientation:'h',y:1.14,x:0},margin:{l:44,r:14,t:24,b:28},hovermode:'x unified',xaxis:{type:'date'}});
+  const [k,dir]=sort, rows=[...fs].sort((a,b)=>(typeof a[k]==='string'?a[k].localeCompare(b[k]):a[k]-b[k])*dir);
+  $('#t23').innerHTML='<thead><tr>'+COLS.map(([c,l])=>`<th tabindex="0" data-c="${c}" aria-sort="${c===k?(dir>0?'ascending':'descending'):'none'}">${l}${c===k?(dir>0?' ▲':' ▼'):''}</th>`).join('')+'</tr></thead><tbody>'+
+    rows.map(x=>`<tr tabindex="0" data-code="${x.code}" class="${x.code===sel?'on':''}">`+COLS.map(([c,,d])=>`<td>${d===undefined?x[c]:fmt(x[c],d)}</td>`).join('')+'</tr>').join('')+'</tbody>';
+}
+const act=e=>{const h=e.target.closest('th'),r=e.target.closest('tbody tr'); if(h){const c=h.dataset.c;sort=[c,sort[0]===c?-sort[1]:-1];r2()} else if(r){sel=r.dataset.code;r2()}};
+$('#t23').onclick=act; $('#t23').onkeydown=e=>{if(e.key==='Enter')act(e)};
+// Page 3: tx rows = [state, age, tier, month, type, count, amount]
+const T=D.txKeys;
+function r3(){
+  const f=S[3], q=D.tx.filter(r=>ok(f.state,T.state[r[0]])&&ok(f.age,T.age[r[1]])&&ok(f.tier,T.tier[r[2]]));
+  const by=(i,n,j)=>{const o=Array(n).fill(0);q.forEach(r=>o[r[i]]+=r[j]);return o};
+  const ty=by(4,3,6), sip=q.filter(r=>r[4]===0), sc=sum(sip,r=>r[5]);
+  kpis(3,[['Transactions',fmt(sum(q,r=>r[5]))],['Invested (SIP + lumpsum)','Rs. '+fmt((ty[0]+ty[1])/1e7,1)+' Cr'],['Redeemed','Rs. '+fmt(ty[2]/1e7,1)+' Cr'],['Average SIP',sc?'Rs. '+fmt(sum(sip,r=>r[6])/sc):'none']]);
+  const st=by(0,T.state.length,6).map((v,i)=>[T.state[i],v/1e7]).filter(r=>r[1]).sort((a,b)=>b[1]-a[1]);
+  plot('c31',[{type:'bar',x:st.map(r=>r[0]),y:st.map(r=>r[1]),marker:{color:C.mauve},hovertemplate:'%{x}: Rs. %{y:.1f} Cr<extra></extra>'}],{margin:{l:40,r:8,t:8,b:62},xaxis:{showgrid:false,tickangle:-30}});
+  plot('c32',[{type:'pie',hole:.6,labels:T.type,values:ty,sort:false,marker:{colors:[C.teal,C.mauve,C.coral],line:{color:'#fff',width:2}},textinfo:'label+percent',textposition:'outside',hovertemplate:'%{label}: %{percent}<extra></extra>'}],{margin:{l:20,r:20,t:34,b:24}});
+  const av=T.age.map((a,i)=>{const z=sip.filter(r=>r[1]===i),n=sum(z,r=>r[5]);return n?sum(z,r=>r[6])/n:null});
+  const ai=T.age.map((_,i)=>i).filter(i=>av[i]!=null);
+  plot('c33',[{type:'bar',x:ai.map(i=>T.age[i]),y:ai.map(i=>av[i]),marker:{color:C.mauve},text:ai.map(i=>fmt(av[i])),textposition:'outside',cliponaxis:false,hovertemplate:'%{x}: Rs. %{y:,.0f}<extra></extra>'}],{xaxis:{showgrid:false,type:'category'},margin:{l:52,r:8,t:22,b:28}});
+  plot('c34',[{x:T.month,y:by(3,T.month.length,5),mode:'lines+markers',line:{color:C.mauve,width:2.5},marker:{size:7},hovertemplate:'%{x|%b %Y}: %{y:,}<extra></extra>'}],{yaxis:{rangemode:'tozero'},xaxis:{type:'date'}});
+}
+// Page 4
+function r4(){
+  const f=S[4], s=D.sip.filter(r=>f.year==='All'||r[0].startsWith(f.year)), last=s[s.length-1], prev=D.sip.find(r=>r[0]===`${+last[0].slice(0,4)-1}${last[0].slice(4)}`);
+  const cats=D.cats.filter(c=>ok(f.cat,c[0])), lab=new Date(last[0]+'-01').toLocaleString('en',{month:'short',year:'numeric'});
+  kpis(4,[[`SIP inflow, ${lab}`,'Rs. '+fmt(last[1])+' Cr'],[`Active SIP accounts, ${lab}`,last[2].toFixed(2)+' crore'],['SIP accounts growth, YoY',prev?`+${((last[2]/prev[2]-1)*100).toFixed(1)}%`:'no prior year'],['Net inflow, FY25','Rs. '+fmt(sum(cats,c=>sum(c[1],v=>v)))+' Cr']]);
+  const x=s.map(r=>r[0]+'-01');
+  plot('c41',[{type:'bar',name:'SIP inflow (left)',x,y:s.map(r=>r[1]),marker:{color:'#dcb3dc'},hovertemplate:'Rs. %{y:,} Cr'},{name:'NIFTY 50 (right)',x,y:s.map(r=>r[3]),yaxis:'y2',line:{color:C.coral,width:2.5},hovertemplate:'%{y:,.0f}'}],
+    {showlegend:true,legend:{orientation:'h',y:1.18,x:0},margin:{l:52,r:52,t:26,b:28},hovermode:'x unified',xaxis:{type:'date',showgrid:false},yaxis2:{overlaying:'y',side:'right',showgrid:false,range:[0,32500],tickvals:[0,10000,20000,30000],ticktext:['0','10k','20k','30k']}});
+  const t=cats.map(c=>[c[0],sum(c[1],v=>v)]).sort((a,b)=>b[1]-a[1]).slice(0,5).reverse();
+  plot('c42',[{type:'bar',orientation:'h',x:t.map(r=>r[1]),y:t.map(r=>r[0]),marker:{color:C.mauve},text:t.map(r=>fmt(r[1])),textposition:'outside',cliponaxis:false,hovertemplate:'%{y}: Rs. %{x:,} Cr<extra></extra>'}],{margin:{l:125,r:62,t:6,b:28},yaxis:{showgrid:false},xaxis:{nticks:4}});
+  const h=[...cats].sort((a,b)=>sum(a[1],v=>v)-sum(b[1],v=>v));
+  plot('c43',[{type:'heatmap',x:D.catMonths,y:h.map(c=>c[0]),z:h.map(c=>c[1]),zmin:0,zmax:10000,xgap:2,ygap:2,colorscale:[[0,'#fbeef6'],[.35,'#d3a3d3'],[.7,'#a05cab'],[1,'#4f2358']],texttemplate:'%{z:,.0f}',textfont:{size:10.5},showscale:false,hovertemplate:'%{y}, %{x}: Rs. %{z:,.0f} Cr<extra></extra>'}],{margin:{l:125,r:8,t:4,b:24},xaxis:{type:'category',showgrid:false},yaxis:{showgrid:false}});
+}
+const R=[r1,r2,r3,r4], houses=uniq(D.funds.map(f=>f.house)).sort();
+slicers(1,[['house','Fund house',houses],['date','As of',[...dates].reverse(),dates[dates.length-1]]],r1);
+slicers(2,[['house','Fund house',houses],['cat','Category',uniq(D.funds.map(f=>f.cat)).sort()],['plan','Plan',['Regular','Direct']],['bench','Benchmark',Object.keys(D.bench),'NIFTY 100']],r2);
+slicers(3,[['state','State',T.state],['age','Age group',T.age],['tier','City tier',T.tier]],r3);
+slicers(4,[['year','Year',['2022','2023','2024','2025']],['cat','Category',D.cats.map(c=>c[0]).sort()]],r4);
+function show(i){
+  $$('main section').forEach((s,j)=>s.hidden=i!==j);
+  $$('nav button').forEach((b,j)=>b.setAttribute('aria-selected',i===j));
+  $('footer').textContent=NOTES[i]; R[i]();
+}
+TABS.forEach((t,i)=>{const b=document.createElement('button');b.setAttribute('role','tab');b.textContent=t;b.onclick=()=>show(i);$('nav').append(b)});
+show(Math.max(0,(+location.hash.slice(1)||1)-1));
+</script>
+</body>
+</html>

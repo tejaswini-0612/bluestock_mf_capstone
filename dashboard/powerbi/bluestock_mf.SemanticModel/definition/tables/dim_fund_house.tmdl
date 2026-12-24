@@ -1,0 +1,20 @@
+table dim_fund_house
+	lineageTag: 51033222-809c-572c-94df-3d1ea531cb85
+
+	column fund_house
+		dataType: string
+		lineageTag: f37a3425-12e9-598b-ae7f-7324ef3c0aea
+		summarizeBy: none
+		sourceColumn: fund_house
+
+		annotation SummarizationSetBy = User
+
+	partition dim_fund_house = m
+		mode: import
+		source =
+				let
+				    Source = Table.Distinct(Table.SelectColumns(fact_aum, {"fund_house"}))
+				in
+				    Source
+
+	annotation PBI_ResultType = Table

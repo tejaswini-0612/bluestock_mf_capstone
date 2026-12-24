@@ -1,0 +1,48 @@
+table fact_category_inflow
+	lineageTag: d0cc2410-7592-5ac7-967b-320a6c4503f4
+
+	measure 'Net Inflow Cr' = SUM(fact_category_inflow[net_inflow_crore])
+		formatString: #,0
+		lineageTag: 18b35ff3-fbb8-542c-a228-6e89aa573bc1
+
+	measure 'Top 5 Net Inflow Cr' = IF(RANKX(ALLSELECTED(fact_category_inflow[category]), CALCULATE(SUM(fact_category_inflow[net_inflow_crore]))) <= 5, [Net Inflow Cr])
+		formatString: #,0
+		lineageTag: e4c713e4-21f8-5563-8d74-3d9b90ac0063
+
+	column month
+		dataType: string
+		lineageTag: 36cd1cd9-5cff-5a91-859b-13a8a1332fff
+		summarizeBy: none
+		sourceColumn: month
+
+		annotation SummarizationSetBy = User
+
+	column category
+		dataType: string
+		lineageTag: d3f3e4c5-88c4-5720-bdd9-ea642a008d6f
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = User
+
+	column net_inflow_crore
+		dataType: double
+		lineageTag: e472367a-1ee7-5e5f-af5b-ab8e06187db0
+		summarizeBy: none
+		sourceColumn: net_inflow_crore
+
+		annotation SummarizationSetBy = User
+
+	partition fact_category_inflow = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "clean_category_inflows.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"month", "category", "net_inflow_crore"}),
+				    Blanks = Table.ReplaceValue(Selected, "", null, Replacer.ReplaceValue, Table.ColumnNames(Selected)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"month", type text}, {"category", type text}, {"net_inflow_crore", type number}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

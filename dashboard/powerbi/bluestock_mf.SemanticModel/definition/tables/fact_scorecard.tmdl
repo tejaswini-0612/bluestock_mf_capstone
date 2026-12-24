@@ -1,0 +1,241 @@
+table fact_scorecard
+	lineageTag: fdf004e8-4887-559e-9ef9-085e4d2f172f
+
+	measure 'Fund Score' = AVERAGE(fact_scorecard[score])
+		formatString: 0.0
+		lineageTag: abc0dab2-3c82-5063-a8f1-f1c37f9c95d3
+
+	measure 'Return 1Y %' = AVERAGE(fact_scorecard[cagr_1yr_pct])
+		formatString: 0.0
+		lineageTag: 1f8c3d05-be32-5c41-94a6-3efb4e62efd1
+
+	measure 'CAGR 3Y %' = AVERAGE(fact_scorecard[cagr_3yr_pct])
+		formatString: 0.0
+		lineageTag: 459f37d1-71e6-561d-ba40-20b6d88ec688
+
+	measure 'Volatility %' = AVERAGE(fact_scorecard[volatility_pct])
+		formatString: 0.0
+		lineageTag: 79b6e7a4-8fa0-590f-82e4-d57b7c1198f5
+
+	measure 'Sharpe Ratio' = AVERAGE(fact_scorecard[sharpe])
+		formatString: 0.00
+		lineageTag: 78a864c4-eedc-52e6-b2ae-5f16b622e775
+
+	measure 'Sortino Ratio' = AVERAGE(fact_scorecard[sortino])
+		formatString: 0.00
+		lineageTag: baeb86dd-859d-5aa5-bcb7-915352604dcf
+
+	measure 'Alpha %' = AVERAGE(fact_scorecard[alpha_ann_pct])
+		formatString: 0.0
+		lineageTag: 8d99cb1f-075d-5e26-bc64-23c6fc59900e
+
+	measure 'Fund Beta' = AVERAGE(fact_scorecard[beta])
+		formatString: 0.00
+		lineageTag: 0a9f1b6e-1897-583c-b5de-26904a2149f0
+
+	measure 'Max Drawdown %' = AVERAGE(fact_scorecard[max_drawdown_pct])
+		formatString: 0.0
+		lineageTag: d19174b1-0beb-5e1e-85f3-b83b81e2623e
+
+	measure 'Expense Ratio %' = AVERAGE(fact_scorecard[expense_ratio_pct])
+		formatString: 0.00
+		lineageTag: d489f32e-9562-51db-a0e4-2a59ef1139a9
+
+	measure 'Scheme AUM Cr' = SUM(fact_scorecard[aum_crore])
+		formatString: #,0
+		lineageTag: 5c9b9e96-13e3-5e04-be56-ac45e3ab5756
+
+	column amfi_code
+		dataType: string
+		lineageTag: 385eebf5-b573-5848-8e21-27e67918b237
+		summarizeBy: none
+		sourceColumn: amfi_code
+
+		annotation SummarizationSetBy = User
+
+	column expense_ratio_pct
+		dataType: double
+		lineageTag: 03793e2d-9889-5c95-8fa5-6d5fb1c3b7d2
+		summarizeBy: none
+		sourceColumn: expense_ratio_pct
+
+		annotation SummarizationSetBy = User
+
+	column aum_crore
+		dataType: int64
+		formatString: 0
+		lineageTag: e8f1292c-2953-5501-95cc-5a0126a8b6ae
+		summarizeBy: none
+		sourceColumn: aum_crore
+
+		annotation SummarizationSetBy = User
+
+	column cagr_1yr_pct
+		dataType: double
+		lineageTag: 90023c15-ad3a-5512-92fb-159d9b37e9f7
+		summarizeBy: none
+		sourceColumn: cagr_1yr_pct
+
+		annotation SummarizationSetBy = User
+
+	column cagr_3yr_pct
+		dataType: double
+		lineageTag: e82eb6be-c192-5b7b-9a4a-edf21af0e795
+		summarizeBy: none
+		sourceColumn: cagr_3yr_pct
+
+		annotation SummarizationSetBy = User
+
+	column cagr_full_period_pct
+		dataType: double
+		lineageTag: f5aae728-7688-5b1f-b7d9-c8bb3494a5cf
+		summarizeBy: none
+		sourceColumn: cagr_full_period_pct
+
+		annotation SummarizationSetBy = User
+
+	column ann_return_pct
+		dataType: double
+		lineageTag: ae625f79-91f5-51ee-8e7a-3d3078d1a62d
+		summarizeBy: none
+		sourceColumn: ann_return_pct
+
+		annotation SummarizationSetBy = User
+
+	column volatility_pct
+		dataType: double
+		lineageTag: 624dcdf5-9426-59d1-9469-5f64f952a350
+		summarizeBy: none
+		sourceColumn: volatility_pct
+
+		annotation SummarizationSetBy = User
+
+	column sharpe
+		dataType: double
+		lineageTag: b9af0db7-a6b6-52fd-bf04-7b33d965f718
+		summarizeBy: none
+		sourceColumn: sharpe
+
+		annotation SummarizationSetBy = User
+
+	column sortino
+		dataType: double
+		lineageTag: d7bdb209-0716-5e3e-a1b4-c5eb694caf1c
+		summarizeBy: none
+		sourceColumn: sortino
+
+		annotation SummarizationSetBy = User
+
+	column alpha_ann_pct
+		dataType: double
+		lineageTag: 61951863-80ce-5cf4-bc77-92ac32cda723
+		summarizeBy: none
+		sourceColumn: alpha_ann_pct
+
+		annotation SummarizationSetBy = User
+
+	column beta
+		dataType: double
+		lineageTag: 34834733-a0d9-509c-9498-9a7f54357b01
+		summarizeBy: none
+		sourceColumn: beta
+
+		annotation SummarizationSetBy = User
+
+	column r_squared
+		dataType: double
+		lineageTag: 0ef6af07-3391-5285-a1e5-59d15f5a5881
+		summarizeBy: none
+		sourceColumn: r_squared
+
+		annotation SummarizationSetBy = User
+
+	column beta_p_value
+		dataType: double
+		lineageTag: 7a54db4e-3c83-5b14-b696-cb072c45cd0c
+		summarizeBy: none
+		sourceColumn: beta_p_value
+
+		annotation SummarizationSetBy = User
+
+	column max_drawdown_pct
+		dataType: double
+		lineageTag: f8406317-9c65-51c2-a3cd-7c7a6a2f21fc
+		summarizeBy: none
+		sourceColumn: max_drawdown_pct
+
+		annotation SummarizationSetBy = User
+
+	column peak_date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 07183cdb-57b4-5467-b73d-53dd4430ba41
+		summarizeBy: none
+		sourceColumn: peak_date
+
+		annotation SummarizationSetBy = User
+
+	column trough_date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: c1eddf36-3582-551a-a850-5efde825abde
+		summarizeBy: none
+		sourceColumn: trough_date
+
+		annotation SummarizationSetBy = User
+
+	column tracking_error_pct
+		dataType: double
+		lineageTag: 168810be-6c55-5def-bf76-42c62ce05ce0
+		summarizeBy: none
+		sourceColumn: tracking_error_pct
+
+		annotation SummarizationSetBy = User
+
+	column information_ratio
+		dataType: double
+		lineageTag: a2892c8a-6f31-5ede-a046-cc248e8586c1
+		summarizeBy: none
+		sourceColumn: information_ratio
+
+		annotation SummarizationSetBy = User
+
+	column score
+		dataType: double
+		lineageTag: 0ef80054-3575-54ad-9f52-dc81b21fa1bb
+		summarizeBy: none
+		sourceColumn: score
+
+		annotation SummarizationSetBy = User
+
+	column rank
+		dataType: int64
+		formatString: 0
+		lineageTag: 2795f31e-69b3-5055-b39a-5cecad628e32
+		summarizeBy: none
+		sourceColumn: rank
+
+		annotation SummarizationSetBy = User
+
+	column category_rank
+		dataType: int64
+		formatString: 0
+		lineageTag: 757dc592-a373-5033-a8f8-35c63ce125c6
+		summarizeBy: none
+		sourceColumn: category_rank
+
+		annotation SummarizationSetBy = User
+
+	partition fact_scorecard = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "fund_scorecard.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"amfi_code", "expense_ratio_pct", "aum_crore", "cagr_1yr_pct", "cagr_3yr_pct", "cagr_full_period_pct", "ann_return_pct", "volatility_pct", "sharpe", "sortino", "alpha_ann_pct", "beta", "r_squared", "beta_p_value", "max_drawdown_pct", "peak_date", "trough_date", "tracking_error_pct", "information_ratio", "score", "rank", "category_rank"}),
+				    Blanks = Table.ReplaceValue(Selected, "", null, Replacer.ReplaceValue, Table.ColumnNames(Selected)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"amfi_code", type text}, {"expense_ratio_pct", type number}, {"aum_crore", Int64.Type}, {"cagr_1yr_pct", type number}, {"cagr_3yr_pct", type number}, {"cagr_full_period_pct", type number}, {"ann_return_pct", type number}, {"volatility_pct", type number}, {"sharpe", type number}, {"sortino", type number}, {"alpha_ann_pct", type number}, {"beta", type number}, {"r_squared", type number}, {"beta_p_value", type number}, {"max_drawdown_pct", type number}, {"peak_date", type date}, {"trough_date", type date}, {"tracking_error_pct", type number}, {"information_ratio", type number}, {"score", type number}, {"rank", Int64.Type}, {"category_rank", Int64.Type}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

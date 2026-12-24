@@ -1,0 +1,62 @@
+table fact_nav
+	lineageTag: af53eea0-f428-5950-9628-266bcc705943
+
+	measure 'Fund Index' = AVERAGEX(VALUES(dim_fund[amfi_code]), VAR NavNow = CALCULATE(MAX(fact_nav[nav]), LASTDATE(fact_nav[date])) VAR NavBase = CALCULATE(MAX(fact_nav[nav]), REMOVEFILTERS(dim_date), fact_nav[date] = DATE(2022, 1, 3)) RETURN 100 * DIVIDE(NavNow, NavBase))
+		formatString: #,0.0
+		lineageTag: f0dfa5a1-2db0-5f3c-88ca-b9e8e02f017e
+
+	column amfi_code
+		dataType: string
+		lineageTag: 7d178ba1-5b51-5d69-b822-a899f03848b3
+		summarizeBy: none
+		sourceColumn: amfi_code
+
+		annotation SummarizationSetBy = User
+
+	column date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: a1d97d0b-6f40-5cbb-b26e-f03c5d4f0d8a
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = User
+
+	column nav
+		dataType: double
+		lineageTag: 5ec5f7ee-a2ed-5b87-9d04-2afff9039b2f
+		summarizeBy: none
+		sourceColumn: nav
+
+		annotation SummarizationSetBy = User
+
+	column daily_return_pct
+		dataType: double
+		lineageTag: f9519111-6730-5e96-8707-f1b47df81616
+		summarizeBy: none
+		sourceColumn: daily_return_pct
+
+		annotation SummarizationSetBy = User
+
+	column is_filled
+		dataType: int64
+		formatString: 0
+		lineageTag: 452c728a-5fdf-559b-8391-4aeb6a7c6623
+		summarizeBy: none
+		sourceColumn: is_filled
+
+		annotation SummarizationSetBy = User
+
+	partition fact_nav = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "clean_nav.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"amfi_code", "date", "nav", "daily_return_pct", "is_filled"}),
+				    Blanks = Table.ReplaceValue(Selected, "", null, Replacer.ReplaceValue, Table.ColumnNames(Selected)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"amfi_code", type text}, {"date", type date}, {"nav", type number}, {"daily_return_pct", type number}, {"is_filled", Int64.Type}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
